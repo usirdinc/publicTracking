@@ -65,7 +65,7 @@ class SquareBilling:
         money = price.get('price_money') or price.get('price') or {}
         if not (obj.get('type') == 'SUBSCRIPTION_PLAN_VARIATION' and len(phases) == 1
                 and phases[0].get('cadence') == 'MONTHLY' and price.get('type') == 'STATIC'
-                and money == {'amount': 1000, 'currency': 'USD'}):
+                and money == {'amount': config.PRICE_CENTS, 'currency': 'USD'}):
             raise BillingError('This subscription plan is not available. Please contact USIRD.')
 
     def subscribe(self, cn, user, token, cardholder):

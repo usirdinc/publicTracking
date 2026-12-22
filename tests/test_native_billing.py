@@ -22,7 +22,7 @@ def checkout(monkeypatch):
                            SQUARE_ACCESS_TOKEN='private-test-token').items():
         monkeypatch.setattr(config, key, value)
     calls = []
-    behavior = {'timeout': False, 'price': 1000, 'decline': False}
+    behavior = {'timeout': False, 'price': config.PRICE_CENTS, 'decline': False}
 
     def provider(req):
         body = json.loads(req.content) if req.content else None
@@ -134,7 +134,7 @@ def test_ambiguous_charge_resumes_exact_request_even_after_config_change(checkou
 
 def test_plan_price_mismatch_cannot_create_card_or_charge(checkout):
     c, calls, behavior = checkout
-    behavior['price'] = 2000
+    behavior['price'] = config.PRICE_CENTS + 1000
     assert pay(c).status_code == 400
     assert all(method == 'GET' for method, _, _ in calls)
 

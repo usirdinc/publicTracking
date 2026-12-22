@@ -33,7 +33,19 @@ ACCOUNT_CAP = int(get("ACCOUNT_CAP", get("BETA_CAP", "200")))  # legacy env name
 ADMIN_EMAILS = {e.strip().lower() for e in get("ADMIN_EMAILS").split(",") if e.strip()}
 
 SQUARE_CHECKOUT_URL = get("SQUARE_CHECKOUT_URL")          # Square payment link for the monthly plan
-PRICE = get("PRICE", "$10")                                # shown on the site; must match the Square plan
+PRICE = get("PRICE", "$30")                                # shown on the site; must match the Square plan
+
+
+def _price_cents(text):
+    """'$30' / '30.00' -> 3000. The Square plan variation must charge exactly this."""
+    digits = re.sub(r"[^0-9.]", "", text or "")
+    try:
+        return int(round(float(digits) * 100))
+    except ValueError:
+        return 0
+
+
+PRICE_CENTS = _price_cents(PRICE)
 SQUARE_ACCESS_TOKEN = get("SQUARE_ACCESS_TOKEN")
 SQUARE_WEBHOOK_SIGNATURE_KEY = get("SQUARE_WEBHOOK_SIGNATURE_KEY")
 SQUARE_NATIVE_CHECKOUT = get("SQUARE_NATIVE_CHECKOUT", "0") == "1"
